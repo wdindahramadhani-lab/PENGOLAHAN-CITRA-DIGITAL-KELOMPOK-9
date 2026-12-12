@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Klasifikasi Tenun Buton &amp; Muna</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('aset', nama='style.css') }}">
+</head>
+<body>
+<nav>
+  <h2>🧵 Tenun Buton &amp; Muna</h2>
+  {% for id, teks in [('beranda','🏠 Beranda'), ('klasifikasi','🔍 Klasifikasi'), ('fitur','🧪 Visualisasi Fitur'), ('tentang','ℹ️ Tentang')] %}
+  <a href="{{ url_for(id) }}" class="{{ 'aktif' if hal == id }}">{{ teks }}</a>
+  {% endfor %}
+</nav>
+<main>
+{% if hal == 'beranda' %}
+  <section class="hero">
+    <h1>Sistem Klasifikasi Motif Tenun Buton dan Muna Menggunakan Fitur LBP dan GLCM Berbasis SVM</h1>
+    <p>BERBASIS WEB</p>
+    <a class="tombol" href="{{ url_for('klasifikasi') }}">Mulai Klasifikasi ➜</a>
+  </section>
+  <div class="kartu">
+    <div><b>5.011</b>Citra Dataset</div>
+    <div><b>2</b>Kelas Motif</div>
+    <div><b>78,88%</b>Akurasi</div>
+  </div>
+  <h3 class="tengah">Cara Kerja Sistem</h3>
+  <div class="alur">
+    <div><span>📷</span><b>1. Unggah Foto</b>Pilih foto kain tenun yang jelas.</div>
+    <div><span>✨</span><b>2. Pra-proses</b>Ukuran diseragamkan dan kontras diperjelas.</div>
+    <div><span>🧩</span><b>3. Ekstraksi Fitur</b>Pola LBP, GLCM, dan warna HSV.</div>
+    <div><span>🎯</span><b>4. Klasifikasi</b>SVM menentukan Buton atau Muna.</div>
+  </div>
+{% elif hal in ['klasifikasi', 'fitur'] %}
+  <h1>{{ 'Klasifikasi Motif' if hal == 'klasifikasi' else 'Visualisasi Fitur' }}</h1>
+  <form method="post" enctype="multipart/form-data">
+    <input type="file" name="foto" accept="image/*" required {{ 'multiple' if hal == 'klasifikasi' }}>
+    <button class="tombol">Proses</button>
+  </form>
+  {% if error %}<p>{{ error }}</p>{% endif %}
+  <div class="galeri">
+  {% for h in hasil %}
+    <figure>
+      {% if h.gagal %}
+        <figcaption>{{ h.nama }} gagal dibaca.</figcaption>
+      {% else %}
+        <img src="{{ h.gambar }}" alt="{{ h.nama }}">
+        <figcaption>{{ h.nama }}<br><b>Tenun Khas {{ h.kelas }}</b>
+        {% if h.ragu %}<br><small>Hasil kurang meyakinkan.</small>{% endif %}</figcaption>
+      {% endif %}
+    </figure>
+  {% endfor %}
+  {% for nama, src in gambar %}
+    <figure><img src="{{ src }}" alt="{{ nama }}"><figcaption>{{ nama }}</figcaption></figure>
+  {% endfor %}
+  </div>
+{% else %}
+  <h1>Tentang Sistem</h1>
+  <p>Fitur LBP multi-skala, GLCM, dan warna HSV diklasifikasikan menggunakan SVM kernel RBF.</p>
+{% endif %}
+</main>
+</body>
+</html>
